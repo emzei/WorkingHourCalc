@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>근무시간 계산기</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f8fb;
+      --panel: #ffffff;
+      --text: #172033;
+      --muted: #657084;
+      --line: #dce3ee;
+      --primary: #2166d1;
+      --primary-dark: #184d9f;
+      --soft: #eef4ff;
+      --danger: #c93636;
+      --locked: #e8ecf3;
+      --shadow: 0 18px 50px rgba(23, 32, 51, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    main {
+      width: min(920px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 48px 0;
+    }
+
+    .app {
+      display: grid;
+      gap: 24px;
+    }
+
+    .header {
+      display: grid;
+      gap: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      padding: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    label {
+      display: grid;
+      gap: 8px;
+      font-weight: 700;
+    }
+
+    input[type="time"] {
+      width: 100%;
+      min-height: 48px;
+      padding: 0 14px;
+      border: 1px solid #c9d3e2;
+      border-radius: 8px;
+      color: var(--text);
+      font: inherit;
+      font-size: 18px;
+      background: #fff;
+    }
+
+    input[type="time"]:focus {
+      outline: 3px solid rgba(33, 102, 209, 0.18);
+      border-color: var(--primary);
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: 1px solid var(--line);
+    }
+
+    .metric {
+      padding: 24px;
+      border-right: 1px solid var(--line);
+    }
+
+    .metric:last-child {
+      border-right: 0;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: clamp(24px, 4vw, 36px);
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    .breaks {
+      display: grid;
+      gap: 16px;
+      padding: 24px;
+    }
+
+    .breaks-header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .breaks-title {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .hint {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .break-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-height: 44px;
+      align-items: center;
+    }
+
+    .break-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 42px;
+      padding: 0 14px;
+      border: 1px solid #aac3ee;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--primary-dark);
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .break-button:hover {
+      border-color: var(--primary);
+      background: #e4efff;
+    }
+
+    .break-button:disabled {
+      color: #606b7c;
+      border-color: #cbd3df;
+      background: var(--locked);
+      cursor: not-allowed;
+    }
+
+    .remove-mark {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      color: #fff;
+      background: var(--danger);
+      line-height: 1;
+    }
+
+    .break-button:disabled .remove-mark {
+      color: #606b7c;
+      background: #d5dbe5;
+    }
+
+    .empty {
+      color: var(--muted);
+    }
+
+    .note {
+      margin: 0;
+      padding: 16px 24px 24px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    @media (max-width: 720px) {
+      main {
+        width: min(100% - 24px, 920px);
+        padding: 28px 0;
+      }
+
+      .form,
+      .summary {
+        grid-template-columns: 1fr;
+      }
+
+      .metric {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .metric:last-child {
+        border-bottom: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="app" aria-labelledby="page-title">
+      <header class="header">
+        <h1 id="page-title">근무시간 계산기</h1>
+        <p class="subtitle">출근 시간과 퇴근 시간을 입력하면 실제 근무시간과 휴게시간을 계산합니다.</p>
+      </header>
+
+      <div class="panel">
+        <div class="form">
+          <label for="startTime">
+            출근 시간
+            <input id="startTime" type="time" value="08:30">
+          </label>
+          <label for="endTime">
+            퇴근 시간
+            <input id="endTime" type="time" value="17:30">
+          </label>
+        </div>
+
+        <div class="summary" aria-live="polite">
+          <div class="metric">
+            <span>총 체류시간</span>
+            <strong id="totalTime">-</strong>
+          </div>
+          <div class="metric">
+            <span>실제 근무시간</span>
+            <strong id="workTime">-</strong>
+          </div>
+          <div class="metric">
+            <span>휴게시간</span>
+            <strong id="breakTime">-</strong>
+          </div>
+        </div>
+
+        <div class="breaks">
+          <div class="breaks-header">
+            <h2 class="breaks-title">휴게시간 조정</h2>
+            <p class="hint">삭제 가능한 30분 휴게 버튼은 클릭해서 제외할 수 있습니다.</p>
+          </div>
+          <div id="breakList" class="break-list" aria-label="휴게시간 버튼 목록"></div>
+        </div>
+
+        <p class="note" id="ruleNote"></p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const MINUTES_PER_BREAK = 30;
+    const startInput = document.querySelector("#startTime");
+    const endInput = document.querySelector("#endTime");
+    const totalTime = document.querySelector("#totalTime");
+    const workTime = document.querySelector("#workTime");
+    const breakTime = document.querySelector("#breakTime");
+    const breakList = document.querySelector("#breakList");
+    const ruleNote = document.querySelector("#ruleNote");
+
+    let removedBreaks = 0;
+
+    function parseTime(value) {
+      const [hours, minutes] = value.split(":").map(Number);
+      return hours * 60 + minutes;
+    }
+
+    function getDurationMinutes() {
+      const start = parseTime(startInput.value);
+      const end = parseTime(endInput.value);
+      return end >= start ? end - start : end + 24 * 60 - start;
+    }
+
+    function getBreakPolicy(duration) {
+      const offered = duration >= 8 * 60 ? 2 : duration >= 4 * 60 + 30 ? 1 : 0;
+      const locked = duration > 8 * 60 ? 2 : duration > 4 * 60 + 30 ? 1 : 0;
+      return { offered, locked };
+    }
+
+    function formatMinutes(minutes) {
+      const hours = Math.floor(minutes / 60);
+      const mins = minutes % 60;
+
+      if (hours === 0) return `${mins}분`;
+      if (mins === 0) return `${hours}시간`;
+      return `${hours}시간 ${mins}분`;
+    }
+
+    function syncRemovedBreaks(offered, locked) {
+      const removable = Math.max(offered - locked, 0);
+      removedBreaks = Math.min(removedBreaks, removable);
+    }
+
+    function render() {
+      const duration = getDurationMinutes();
+      const { offered, locked } = getBreakPolicy(duration);
+      syncRemovedBreaks(offered, locked);
+
+      const activeBreaks = offered - removedBreaks;
+      const breakMinutes = activeBreaks * MINUTES_PER_BREAK;
+      const workMinutes = Math.max(duration - breakMinutes, 0);
+
+      totalTime.textContent = formatMinutes(duration);
+      workTime.textContent = formatMinutes(workMinutes);
+      breakTime.textContent = formatMinutes(breakMinutes);
+
+      breakList.innerHTML = "";
+
+      if (offered === 0) {
+        const empty = document.createElement("span");
+        empty.className = "empty";
+        empty.textContent = "부여된 휴게시간이 없습니다.";
+        breakList.append(empty);
+      }
+
+      for (let index = 0; index < activeBreaks; index += 1) {
+        const button = document.createElement("button");
+        const isLocked = index < locked;
+        button.className = "break-button";
+        button.type = "button";
+        button.disabled = isLocked;
+        button.setAttribute("aria-label", isLocked ? "삭제할 수 없는 30분 휴게시간" : "30분 휴게시간 삭제");
+        button.innerHTML = `30분 <span class="remove-mark" aria-hidden="true">x</span>`;
+
+        if (!isLocked) {
+          button.addEventListener("click", () => {
+            removedBreaks += 1;
+            render();
+          });
+        }
+
+        breakList.append(button);
+      }
+
+      const lockedText = locked > 0 ? `${locked * MINUTES_PER_BREAK}분은 삭제할 수 없습니다.` : "현재 휴게시간은 모두 삭제할 수 있습니다.";
+      ruleNote.textContent = `총 체류시간 기준으로 4시간 30분 이상은 30분, 8시간 이상은 1시간 휴게시간을 기본 표시합니다. ${lockedText}`;
+    }
+
+    startInput.addEventListener("input", render);
+    endInput.addEventListener("input", render);
+    render();
+  </script>
+</body>
+</html>
