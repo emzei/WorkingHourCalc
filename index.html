@@ -157,6 +157,54 @@
       line-height: 1.5;
     }
 
+    .add-break-form {
+      display: flex;
+      align-items: end;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcff;
+    }
+
+    .add-break-form label {
+      flex: 1 1 180px;
+      font-size: 14px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid #c9d3e2;
+      border-radius: 8px;
+      color: var(--text);
+      font: inherit;
+      background: #fff;
+    }
+
+    input[type="number"]:focus {
+      outline: 3px solid rgba(33, 102, 209, 0.18);
+      border-color: var(--primary);
+    }
+
+    .add-button {
+      min-height: 44px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .add-button:hover {
+      background: var(--primary-dark);
+    }
+
     .break-list {
       display: flex;
       flex-wrap: wrap;
@@ -206,6 +254,17 @@
     .break-button:disabled .remove-mark {
       color: #606b7c;
       background: #d5dbe5;
+    }
+
+    .custom-break {
+      border-color: #9ed5bd;
+      background: #eefaf4;
+      color: #14633b;
+    }
+
+    .custom-break:hover {
+      border-color: #1b8750;
+      background: #e4f7ee;
     }
 
     .empty {
@@ -282,6 +341,13 @@
             <h2 class="breaks-title">휴게시간 조정</h2>
             <p class="hint">삭제 가능한 30분 휴게 버튼은 클릭해서 제외할 수 있습니다.</p>
           </div>
+          <form id="addBreakForm" class="add-break-form">
+            <label for="customBreakMinutes">
+              휴게시간 직접 추가
+              <input id="customBreakMinutes" type="number" min="1" max="120" value="10">
+            </label>
+            <button class="add-button" type="submit">추가</button>
+          </form>
           <div id="breakList" class="break-list" aria-label="휴게시간 버튼 목록"></div>
         </div>
 
@@ -299,8 +365,11 @@
     const breakTime = document.querySelector("#breakTime");
     const breakList = document.querySelector("#breakList");
     const ruleNote = document.querySelector("#ruleNote");
+    const addBreakForm = document.querySelector("#addBreakForm");
+    const customBreakMinutes = document.querySelector("#customBreakMinutes");
 
     let removedBreaks = 0;
+    let customBreaks = [];
 
     function parseTime(value) {
       const [hours, minutes] = value.split(":").map(Number);
@@ -333,13 +402,33 @@
       removedBreaks = Math.min(removedBreaks, removable);
     }
 
+    function getCustomBreakTotal() {
+      return customBreaks.reduce((total, minutes) => total + minutes, 0);
+    }
+
+    function createBreakButton({ minutes, disabled, label, onClick, custom }) {
+      const button = document.createElement("button");
+      button.className = custom ? "break-button custom-break" : "break-button";
+      button.type = "button";
+      button.disabled = disabled;
+      button.setAttribute("aria-label", label);
+      button.innerHTML = `${formatMinutes(minutes)} <span class="remove-mark" aria-hidden="true">x</span>`;
+
+      if (!disabled) {
+        button.addEventListener("click", onClick);
+      }
+
+      return button;
+    }
+
     function render() {
       const duration = getDurationMinutes();
       const { offered, locked } = getBreakPolicy(duration);
       syncRemovedBreaks(offered, locked);
 
       const activeBreaks = offered - removedBreaks;
-      const breakMinutes = activeBreaks * MINUTES_PER_BREAK;
+      const legalBreakMinutes = activeBreaks * MINUTES_PER_BREAK;
+      const breakMinutes = legalBreakMinutes + getCustomBreakTotal();
       const workMinutes = Math.max(duration - breakMinutes, 0);
 
       totalTime.textContent = formatMinutes(duration);
@@ -348,7 +437,7 @@
 
       breakList.innerHTML = "";
 
-      if (offered === 0) {
+      if (offered === 0 && customBreaks.length === 0) {
         const empty = document.createElement("span");
         empty.className = "empty";
         empty.textContent = "부여된 휴게시간이 없습니다.";
@@ -356,27 +445,47 @@
       }
 
       for (let index = 0; index < activeBreaks; index += 1) {
-        const button = document.createElement("button");
         const isLocked = index < locked;
-        button.className = "break-button";
-        button.type = "button";
-        button.disabled = isLocked;
-        button.setAttribute("aria-label", isLocked ? "삭제할 수 없는 30분 휴게시간" : "30분 휴게시간 삭제");
-        button.innerHTML = `30분 <span class="remove-mark" aria-hidden="true">x</span>`;
-
-        if (!isLocked) {
-          button.addEventListener("click", () => {
+        const button = createBreakButton({
+          minutes: MINUTES_PER_BREAK,
+          disabled: isLocked,
+          label: isLocked ? "삭제할 수 없는 30분 휴게시간" : "30분 휴게시간 삭제",
+          onClick: () => {
             removedBreaks += 1;
             render();
-          });
-        }
+          }
+        });
 
         breakList.append(button);
       }
 
+      customBreaks.forEach((minutes, index) => {
+        const button = createBreakButton({
+          minutes,
+          disabled: false,
+          custom: true,
+          label: `${minutes}분 추가 휴게시간 삭제`,
+          onClick: () => {
+            customBreaks.splice(index, 1);
+            render();
+          }
+        });
+
+        breakList.append(button);
+      });
+
       const lockedText = locked > 0 ? `${locked * MINUTES_PER_BREAK}분은 삭제할 수 없습니다.` : "현재 휴게시간은 모두 삭제할 수 있습니다.";
-      ruleNote.textContent = `총 체류시간 기준으로 4시간 30분 이상은 30분, 8시간 이상은 1시간 휴게시간을 기본 표시합니다. ${lockedText}`;
+      ruleNote.textContent = `총 체류시간 기준으로 4시간 30분 이상은 30분, 8시간 이상은 1시간 휴게시간을 기본 표시합니다. 직접 추가한 휴게시간은 언제든 삭제할 수 있습니다. ${lockedText}`;
     }
+
+    addBreakForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const minutes = Number(customBreakMinutes.value);
+      const clampedMinutes = Math.min(Math.max(Math.trunc(minutes || 10), 1), 120);
+      customBreakMinutes.value = clampedMinutes;
+      customBreaks.push(clampedMinutes);
+      render();
+    });
 
     startInput.addEventListener("input", render);
     endInput.addEventListener("input", render);
