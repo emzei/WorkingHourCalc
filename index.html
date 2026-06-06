@@ -6,7 +6,7 @@
   <title>근무시간 계산기</title>
   <style>
     :root {
-      color-scheme: light;
+      color-scheme: light dark;
       --bg: #f6f8fb;
       --panel: #ffffff;
       --text: #172033;
@@ -14,9 +14,23 @@
       --line: #dce3ee;
       --primary: #2166d1;
       --primary-dark: #184d9f;
+      --input-bg: #ffffff;
+      --input-border: #c9d3e2;
+      --focus-ring: rgba(33, 102, 209, 0.18);
+      --form-bg: #fbfcff;
       --soft: #eef4ff;
+      --soft-border: #aac3ee;
+      --soft-hover: #e4efff;
       --danger: #c93636;
       --locked: #e8ecf3;
+      --locked-text: #606b7c;
+      --locked-border: #cbd3df;
+      --remove-disabled: #d5dbe5;
+      --custom-bg: #eefaf4;
+      --custom-border: #9ed5bd;
+      --custom-text: #14633b;
+      --custom-hover-bg: #e4f7ee;
+      --custom-hover-border: #1b8750;
       --shadow: 0 18px 50px rgba(23, 32, 51, 0.10);
     }
 
@@ -88,16 +102,16 @@
       width: 100%;
       min-height: 48px;
       padding: 0 14px;
-      border: 1px solid #c9d3e2;
+      border: 1px solid var(--input-border);
       border-radius: 8px;
       color: var(--text);
       font: inherit;
       font-size: 18px;
-      background: #fff;
+      background: var(--input-bg);
     }
 
     input[type="time"]:focus {
-      outline: 3px solid rgba(33, 102, 209, 0.18);
+      outline: 3px solid var(--focus-ring);
       border-color: var(--primary);
     }
 
@@ -165,7 +179,7 @@
       padding: 14px;
       border: 1px solid var(--line);
       border-radius: 8px;
-      background: #fbfcff;
+      background: var(--form-bg);
     }
 
     .add-break-form label {
@@ -177,15 +191,15 @@
       width: 100%;
       min-height: 44px;
       padding: 0 12px;
-      border: 1px solid #c9d3e2;
+      border: 1px solid var(--input-border);
       border-radius: 8px;
       color: var(--text);
       font: inherit;
-      background: #fff;
+      background: var(--input-bg);
     }
 
     input[type="number"]:focus {
-      outline: 3px solid rgba(33, 102, 209, 0.18);
+      outline: 3px solid var(--focus-ring);
       border-color: var(--primary);
     }
 
@@ -219,7 +233,7 @@
       gap: 10px;
       min-height: 42px;
       padding: 0 14px;
-      border: 1px solid #aac3ee;
+      border: 1px solid var(--soft-border);
       border-radius: 999px;
       background: var(--soft);
       color: var(--primary-dark);
@@ -230,12 +244,12 @@
 
     .break-button:hover {
       border-color: var(--primary);
-      background: #e4efff;
+      background: var(--soft-hover);
     }
 
     .break-button:disabled {
-      color: #606b7c;
-      border-color: #cbd3df;
+      color: var(--locked-text);
+      border-color: var(--locked-border);
       background: var(--locked);
       cursor: not-allowed;
     }
@@ -252,19 +266,19 @@
     }
 
     .break-button:disabled .remove-mark {
-      color: #606b7c;
-      background: #d5dbe5;
+      color: var(--locked-text);
+      background: var(--remove-disabled);
     }
 
     .custom-break {
-      border-color: #9ed5bd;
-      background: #eefaf4;
-      color: #14633b;
+      border-color: var(--custom-border);
+      background: var(--custom-bg);
+      color: var(--custom-text);
     }
 
     .custom-break:hover {
-      border-color: #1b8750;
-      background: #e4f7ee;
+      border-color: var(--custom-hover-border);
+      background: var(--custom-hover-bg);
     }
 
     .empty {
@@ -277,6 +291,36 @@
       color: var(--muted);
       line-height: 1.6;
       font-size: 14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #10141b;
+        --panel: #181e29;
+        --text: #edf2fb;
+        --muted: #a8b2c3;
+        --line: #2b3444;
+        --primary: #7aa7ff;
+        --primary-dark: #a9c5ff;
+        --input-bg: #111722;
+        --input-border: #3a4658;
+        --focus-ring: rgba(122, 167, 255, 0.28);
+        --form-bg: #141b26;
+        --soft: #172942;
+        --soft-border: #365b8f;
+        --soft-hover: #1e3657;
+        --danger: #e26a6a;
+        --locked: #252c38;
+        --locked-text: #aeb7c6;
+        --locked-border: #394354;
+        --remove-disabled: #343c49;
+        --custom-bg: #132d23;
+        --custom-border: #347656;
+        --custom-text: #8be0b4;
+        --custom-hover-bg: #193b2d;
+        --custom-hover-border: #4fa879;
+        --shadow: 0 18px 50px rgba(0, 0, 0, 0.32);
+      }
     }
 
     @media (max-width: 720px) {
